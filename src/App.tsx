@@ -20,6 +20,7 @@ import {
   fetchStarterDatasetCsv,
   parseTrainingCsv,
 } from './ml/csvDataset';
+import { fetchStarterModelBundle } from './ml/modelBundle';
 import { startTrainingInWorker } from './ml/workerRunner';
 import { checkServerHealth, type ServerHealthStatus } from './services/geminiClient';
 import { HeaderBar, type AppTab } from './components/HeaderBar';
@@ -142,13 +143,14 @@ export default function App() {
     [refreshModels]
   );
 
-  // Initial load from IndexedDB + first-launch starter CSV bootstrap (never fabricated weights)
+  // Initial load from IndexedDB + first-launch starter model import (fallback to starter CSV demo training)
   useEffect(() => {
     let cancelled = false;
     async function boot() {
-      const [storedCfg, storedThresh, allModels, pool] = await Promise.all([
+      const [storedCfg, storedThresh, allSavedModels, compatibleModels, pool] = await Promise.all([
         getStoredFeatureConfig(),
         getStoredDefaultThresholds(),
+        getAllModels(),
         refreshModels(),
         getReviewedTrainingPool(),
       ]);
@@ -157,12 +159,33 @@ export default function App() {
       setFeatureConfig(storedCfg);
       setDefaultThresholds(storedThresh);
       setReviewedPool(pool);
-      setInitialized(true);
 
-      if (allModels.length === 0) {
-        // Silently attempt first-launch bootstrap from public/starter-data/phiusiil-sample-2000.csv
+      if (allSavedModels.length === 0 || compatibleModels.length === 0) {
+        // First launch: import /starter-model/primary-15k-v4.json through normal version-gated validation
+        const imported = await fetchStarterModelBundle();
+        if (cancelled) return;
+
+        if (imported.ok) {
+          const starterBundle: ModelBundle = {
+            ...imported.bundle,
+            isDemo: false,
+          };
+          await saveModel(starterBundle);
+          await setActiveModelId(starterBundle.id);
+          await refreshModels();
+          if (!cancelled) {
+            setInitialized(true);
+          }
+          return;
+        }
+
+        // Fallback if starter bundle is missing or fails version validation: train demo model from starter CSV
+        setInitialized(true);
         await trainFromStarterCsv(storedCfg, storedThresh);
+        return;
       }
+
+      setInitialized(true);
     }
     void boot();
     return () => {

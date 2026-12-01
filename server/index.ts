@@ -57,6 +57,10 @@ export async function startServer() {
   const isProduction = process.env.NODE_ENV === 'production';
 
   if (!isProduction) {
+    const publicDir = path.join(ROOT_DIR, 'public');
+    if (fs.existsSync(publicDir)) {
+      app.use(express.static(publicDir, { index: false }));
+    }
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       root: ROOT_DIR,

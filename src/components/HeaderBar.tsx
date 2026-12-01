@@ -1,6 +1,7 @@
-import { Shield, AlertTriangle, CheckCircle2, WifiOff } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, WifiOff } from 'lucide-react';
 import type { ModelBundle } from '../types/model';
 import type { ServerHealthStatus } from '../services/geminiClient';
+import { LogoMark } from './LogoMark';
 
 export type AppTab = 'triage' | 'train' | 'benchmark' | 'config' | 'howto';
 
@@ -20,18 +21,6 @@ const NAV_TABS: Array<{ id: AppTab; label: string }> = [
   { id: 'config', label: 'Config' },
   { id: 'howto', label: 'How to Use' },
 ];
-
-function formatDateShort(iso: string): string {
-  try {
-    return new Date(iso).toLocaleDateString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  } catch {
-    return iso.slice(0, 10);
-  }
-}
 
 export function HeaderBar({
   activeTab,
@@ -76,10 +65,10 @@ export function HeaderBar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800 bg-[#0F172A]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-6 py-3">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 lg:px-6 py-3">
         {/* Zone 1: Brand wordmark */}
         <div className="flex items-center gap-2.5 whitespace-nowrap shrink-0">
-          <Shield className="h-5 w-5 text-sky-400 shrink-0" aria-hidden="true" />
+          <LogoMark size={26} />
           <span className="text-base font-bold tracking-tight text-slate-100">
             PhishTriage
           </span>
@@ -94,7 +83,7 @@ export function HeaderBar({
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectTab(tab.id)}
-                className={`relative px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+                className={`relative px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
                   isActive
                     ? 'text-sky-300 bg-slate-800/80'
                     : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/40'
@@ -107,38 +96,39 @@ export function HeaderBar({
         </nav>
 
         {/* Zone 3: Active model readout + /api/health indicator */}
-        <div className="flex items-center gap-3 text-xs text-slate-400 whitespace-nowrap shrink-0">
-          <div className="hidden xl:flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 text-xs text-slate-400 whitespace-nowrap shrink-0">
+          <div className="flex items-center gap-2 rounded border border-slate-800 bg-slate-900/60 px-2.5 py-1">
             {bootstrappingDemo ? (
               <span className="font-mono text-sky-300">
                 {bootstrapProgress || 'Training starter demo model...'}
               </span>
             ) : activeModel ? (
               <>
-                <span className="max-w-[180px] truncate font-medium text-slate-200" title={activeModel.name}>
+                <span
+                  className="max-w-[170px] lg:max-w-[220px] truncate font-medium text-slate-200"
+                  title={activeModel.name}
+                >
                   {activeModel.name}
                 </span>
-                {activeModel.isDemo && (
-                  <span className="inline-flex items-center gap-1 text-amber-400 font-medium">
-                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    Demo model
-                  </span>
-                )}
-                <span aria-hidden="true" className="text-slate-600">·</span>
-                <span>{formatDateShort(activeModel.createdAt)}</span>
                 <span aria-hidden="true" className="text-slate-600">·</span>
                 <span className="font-mono tabular-nums text-slate-200">
                   F1 {(activeModel.testMetrics.f1 * 100).toFixed(1)}%
                 </span>
+                {activeModel.isDemo && (
+                  <span className="inline-flex items-center gap-1 rounded border border-amber-500/30 bg-amber-950/40 px-1.5 py-0.5 text-[11px] font-medium text-amber-300">
+                    <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    Demo model
+                  </span>
+                )}
               </>
             ) : (
-              <span className="text-slate-500">No active model</span>
+              <span className="text-slate-400">No model loaded</span>
             )}
           </div>
 
           <span
             title={healthBadge.title}
-            className={`hidden sm:inline-flex items-center gap-1.5 rounded border px-2 py-1 text-[11px] font-medium ${healthBadge.borderClass} ${healthBadge.textClass}`}
+            className={`inline-flex items-center gap-1.5 rounded border px-2 py-1 text-[11px] font-medium ${healthBadge.borderClass} ${healthBadge.textClass}`}
           >
             {healthBadge.icon}
             <span>{healthBadge.label}</span>

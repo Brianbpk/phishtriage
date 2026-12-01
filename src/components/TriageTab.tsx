@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import type { FeatureConfig } from '../types/features';
 import type { ModelBundle, ThresholdConfig } from '../types/model';
+import { LogoMark } from './LogoMark';
 import type {
   AnalystDecision,
   ExportFormat,
@@ -980,7 +981,7 @@ export function TriageTab({
     return (
       <div className="mx-auto max-w-3xl py-16 text-center space-y-5">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg border border-slate-800 bg-[#0F172A]">
-          <ShieldAlert className="h-6 w-6 text-sky-400" />
+          <LogoMark size={26} />
         </div>
         <div className="space-y-2">
           <h1 className="text-2xl font-bold tracking-tight text-slate-100">

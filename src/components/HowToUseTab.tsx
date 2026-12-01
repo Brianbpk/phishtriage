@@ -5,10 +5,10 @@ import {
   CheckCircle2,
   Loader2,
   Play,
-  ShieldCheck,
 } from 'lucide-react';
 import { FEATURE_DEFINITIONS, FEATURE_VERSION } from '../core/featureExtractor';
 import type { AppTab } from './HeaderBar';
+import { LogoMark } from './LogoMark';
 
 interface HowToUseTabProps {
   onLoadStarterDataset: () => Promise<{ ok: boolean; message: string }>;
@@ -111,7 +111,7 @@ export function HowToUseTab({
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-lg border border-slate-800 bg-[#0F172A] p-5 space-y-3">
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-            <ShieldCheck className="h-4 w-4 text-sky-400" />
+            <LogoMark size={18} />
             <span>01. Safe Lexical Triage Workflow</span>
           </div>
           <ol className="list-decimal list-inside space-y-2 text-xs leading-relaxed text-slate-300">

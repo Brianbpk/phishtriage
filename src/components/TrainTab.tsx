@@ -34,6 +34,7 @@ import {
   type ParsedCsvDataset,
 } from '../ml/csvDataset';
 import { startTrainingInWorker, type ActiveTrainingHandle } from '../ml/workerRunner';
+import { parseAndValidateModelBundleJson } from '../ml/modelBundle';
 import {
   buildCutoffTradeoffTables,
   evaluateThresholds,
@@ -277,38 +278,13 @@ export function TrainTab({
     setImportNotice(null);
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text) as Partial<ModelBundle>;
-
-      if (!parsed || typeof parsed !== 'object') {
-        setImportNotice({ type: 'error', text: 'Invalid JSON file format.' });
+      const validation = parseAndValidateModelBundleJson(text);
+      if (!validation.ok) {
+        setImportNotice({ type: 'error', text: validation.error });
         return;
       }
 
-      if (parsed.featureVersion !== FEATURE_VERSION) {
-        setImportNotice({
-          type: 'error',
-          text: `Import rejected: bundle featureVersion "${String(parsed.featureVersion ?? 'missing')}" does not match required FEATURE_VERSION "${FEATURE_VERSION}".`,
-        });
-        return;
-      }
-
-      if (
-        !parsed.id ||
-        !parsed.name ||
-        !Array.isArray(parsed.weights) ||
-        !Array.isArray(parsed.featureNames) ||
-        !parsed.scaler ||
-        !Array.isArray(parsed.scaler.mean) ||
-        parsed.scaler.mean.length !== parsed.featureNames.length
-      ) {
-        setImportNotice({
-          type: 'error',
-          text: 'Import rejected: model bundle is missing required weights, featureNames, or matching scaler arrays.',
-        });
-        return;
-      }
-
-      const bundle = parsed as ModelBundle;
+      const { bundle } = validation;
       await saveModel(bundle);
       await onSelectActiveModel(bundle.id);
       await onModelsChanged();
