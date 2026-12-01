@@ -1,0 +1,6 @@
+{
+  "name": "PhishTriage",
+  "description": "Client-side lexical phishing URL triage, in-browser TensorFlow.js neural network training, batched ablation explainability, and server-proxied Gemini explanations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
